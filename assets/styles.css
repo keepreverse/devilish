@@ -10,7 +10,8 @@
     --halo: #e0171730;
     --glint: #ed4340;
     --icon-color: #cd3333;
-    --link-light: #de262450;
+    --icon-highlight: #ff4949;
+    --link-light: #da283235;
     --control-border: #df282848;
     --track: #ed34344d;
 }
@@ -24,7 +25,8 @@
     --halo: #858dde30;
     --glint: #a1a8e3;
     --icon-color: #656caf;
-    --link-light: #9198ed78;
+    --icon-highlight: #949eea;
+    --link-light: #9198ed50;
     --control-border: #939be042;
     --track: #969ddc4d;
 }
@@ -366,6 +368,7 @@ p.nickname {
 }
 
 .content a:is(:focus-visible, :active) {
+    --icon-color: var(--icon-highlight);
     filter: drop-shadow(0 0 3px currentColor);
 }
 
@@ -377,6 +380,7 @@ p.nickname {
 
 @media (any-hover: hover) and (any-pointer: fine) {
     .content a:hover {
+        --icon-color: var(--icon-highlight);
         filter: drop-shadow(0 0 3px currentColor);
     }
 
@@ -797,25 +801,22 @@ video {
     color: var(--accent);
     padding: 9px 22px;
     border-radius: 30px;
-    font-family: comfortaa-medium, sans-serif;
-    font-size: 14px;
-    letter-spacing: .035em;
+    font-family: comfortaa-medium;
+    font-size: 15px;
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
     cursor: pointer;
     transition: background-color 0.25s ease, color var(--theme-time) ease,
-                border-color 280ms ease, box-shadow 320ms ease, text-shadow 280ms ease,
-                scale 150ms ease;
+                border-color var(--theme-time) ease, transform 0.25s var(--motion-ease), scale 150ms ease;
     isolation: isolate;
 }
 
 @media (hover: hover) and (pointer: fine) {
     #reality-switch-btn:hover {
-        background-color: var(--tint);
+        background: rgba(0, 0, 0, 0.34);
         color: var(--highlight);
-        border-color: transparent;
-        box-shadow: inset 0 -7px 20px -7px var(--control-border);
-        text-shadow: 0 0 10px var(--link-light);
+        border-color: var(--accent);
+        transform: scale(1.035);
     }
 }
 
