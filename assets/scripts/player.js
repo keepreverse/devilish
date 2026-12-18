@@ -58,10 +58,27 @@ function setupPlayer(initialTheme, motion) {
   syncVolumeControl();
   touch.addEventListener('change', syncVolumeControl);
 
-  function useVideo() {
+  function useVideo(key = theme) {
     return !motion.matches && !connection?.saveData &&
-      !noVideo.has(theme) && media.canPlayType('video/mp4') !== '';
+      !noVideo.has(key) && tracks[key].canPlayType('video/mp4') !== '';
   }
+
+  function mediaPath(key, video) {
+    const filename = key === 'blue' ? 'db' : 'hp';
+    return 'assets/music/' + filename + (video ? '.mp4' : '.mp3');
+  }
+
+  // Let the browser fetch headers and a preview without requesting full playback.
+  function prime(key) {
+    const track = tracks[key];
+    if (track.hasAttribute('src') || document.hidden || !useVideo(key) ||
+        ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
+    track.preload = 'metadata';
+    track.src = mediaPath(key, true);
+  }
+
+  // Give the page's fonts and images priority over the first video request.
+  window.addEventListener('load', () => prime(theme), { once: true });
 
   function clock(time) {
     const seconds = Math.floor(time);
@@ -94,17 +111,9 @@ function setupPlayer(initialTheme, motion) {
   function updateBackdrop() {
     if (!source?.video || motion.matches) {
       media.classList.remove('visible');
-      releaseFrame();
-    } else if (!media.seeking && media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    } else if (resumeAt === null && !media.seeking &&
+        media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       media.classList.add('visible');
-      releaseFrame();
-    }
-  }
-
-  // Keep the outgoing frame until the replacement frame is ready.
-  function releaseFrame() {
-    for (const track of Object.values(tracks)) {
-      if (track !== media) track.classList.remove('visible');
     }
   }
 
@@ -132,7 +141,6 @@ function setupPlayer(initialTheme, motion) {
       wantsPlay = false;
       unload();
       updateButton();
-      releaseFrame();
       status.textContent = 'Soundtrack unavailable. Press play to retry.';
     }
   }
@@ -144,8 +152,7 @@ function setupPlayer(initialTheme, motion) {
       source = { video: useVideo() };
       resumeAt = positions[theme];
       media.preload = 'auto';
-      const filename = theme === 'blue' ? 'db' : 'hp';
-      const path = 'assets/music/' + filename + (source.video ? '.mp4' : '.mp3');
+      const path = mediaPath(theme, source.video);
       if (media.getAttribute('src') !== path || media.error) {
         media.src = path;
       } else if (media.readyState >= HTMLMediaElement.HAVE_METADATA) {
@@ -166,7 +173,6 @@ function setupPlayer(initialTheme, motion) {
       } else {
         wantsPlay = false;
         updateButton();
-        releaseFrame();
         status.textContent = 'Playback could not start. Press play to retry.';
       }
     });
@@ -198,6 +204,8 @@ function setupPlayer(initialTheme, motion) {
     request++;
     const outgoing = media;
     outgoing.pause();
+    outgoing.preload = 'metadata';
+    outgoing.classList.remove('visible');
     outgoing.removeAttribute('id');
     outgoing.classList.add('standby');
     theme = next;
@@ -209,8 +217,12 @@ function setupPlayer(initialTheme, motion) {
     source = null;
     resumeAt = scrub = null;
     status.textContent = '';
-    if (prompt.hidden) prepare();
-    else updateTimeline();
+    if (prompt.hidden) {
+      prepare();
+    } else {
+      prime(theme);
+      updateTimeline();
+    }
   }
 
   prompt.addEventListener('click', () => {
@@ -228,7 +240,7 @@ function setupPlayer(initialTheme, motion) {
 
   function restorePosition() {
     if (!source) return;
-    if (resumeAt !== null && media.currentTime !== resumeAt && Number.isFinite(media.duration)) {
+    if (resumeAt !== null && Math.abs(media.currentTime - resumeAt) > 0.04 && Number.isFinite(media.duration)) {
       media.currentTime = Math.min(resumeAt, Math.max(0, media.duration - 0.1));
     }
     resumeAt = null;
@@ -248,7 +260,10 @@ function setupPlayer(initialTheme, motion) {
   onMedia('durationchange', updateTimeline);
   onMedia('loadeddata', updateBackdrop);
   onMedia('seeked', updateBackdrop);
-  onMedia('playing', updateBackdrop);
+  onMedia('playing', () => {
+    updateBackdrop();
+    prime(theme === 'blue' ? 'red' : 'blue');
+  });
   onMedia('pause', () => {
     if (media.paused) {
       wantsPlay = false;
@@ -321,7 +336,6 @@ function setupPlayer(initialTheme, motion) {
   window.addEventListener('pagehide', save);
 
   function updatePreference() {
-    if (motion.matches) releaseFrame();
     if (source && source.video !== useVideo()) reload();
   }
 

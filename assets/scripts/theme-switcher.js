@@ -56,14 +56,6 @@
 
   updateControls();
   const loader = document.getElementById('preloader');
-  if (document.readyState === 'complete' || motion.matches) {
-    loader.remove();
-  } else {
-    loader.classList.add('visible');
-    window.addEventListener('load', () => {
-      loader.classList.remove('visible');
-      Promise.allSettled(loader.getAnimations().map(animation => animation.finished))
-        .then(() => loader.remove());
-    }, { once: true });
-  }
+  Promise.allSettled(loader.getAnimations().map(animation => animation.finished))
+    .then(() => loader.remove());
 })();
