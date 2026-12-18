@@ -4,11 +4,10 @@
   const card = document.querySelector('.container');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const coarsePointer = matchMedia('(pointer: coarse)');
   let blue = root.classList.contains('blue-theme');
   let activeSlide = null;
 
-  const particles = setupParticles(document.getElementById('canvas-background'), motion, coarsePointer, blue);
+  const particles = setupParticles(document.getElementById('canvas-background'), motion, blue);
   const player = setupPlayer(blue ? 'blue' : 'red', motion);
   setupPointer(motion);
 
@@ -45,8 +44,9 @@
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
         event.metaKey || event.shiftKey || event.isComposing) return;
     if (event.code === 'KeyR') switchReality();
-    else if (!event.target.closest('button, a, input, textarea, select, [contenteditable]')) {
-      particles.handleKey?.(event);
+    else if (event.code === 'Space' && !event.target.closest('button, a, input, textarea, select, [contenteditable]')) {
+      event.preventDefault();
+      particles.togglePause?.();
     }
   });
 

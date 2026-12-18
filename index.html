@@ -8,6 +8,8 @@
       document.documentElement.classList.toggle('blue-theme', localStorage.getItem('preferredTheme') === 'blue');
     } catch {}
   </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>reversE | Devilish Page</title>
@@ -22,10 +24,6 @@
 <body>
   <div id="content-wrapper">
     <div class="blue-backdrop" aria-hidden="true"></div>
-    <div class="debug">
-      <div id="renderer-info" aria-hidden="true"></div>
-      <div id="renderer-status" aria-hidden="true"></div>
-    </div>
 
     <canvas id="canvas-background" aria-hidden="true"></canvas>
 
@@ -81,8 +79,8 @@
     <main class="container">
     <header class="header">
       <div class="portrait">
-        <img src="assets/images/pic_a.png" width="70" height="70" alt="Portrait of reversE">
-        <img class="portrait-blue" src="assets/images/pic_b.png" width="70" height="70" alt="">
+        <img draggable="false" src="assets/images/pic_a.png" width="70" height="70" alt="Portrait of reversE">
+        <img draggable="false" class="portrait-blue" src="assets/images/pic_b.png" width="70" height="70" alt="">
       </div>
       <div class="name">
         <h1><span>reversE</span><span aria-hidden="true">reversE</span></h1>
@@ -92,36 +90,36 @@
 
       <section class="content" aria-label="Social links">
         <div class="links">
-          <a
+          <a draggable="false"
             href="https://youtube.com/c/viowo"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="YouTube"
-            ><span class="icon-float"><img src="assets/images/icons/youtube.png" alt=""><img src="assets/images/icons/youtube.png" alt=""></span></a>
-          <a
+            ><span class="icon-float"><img draggable="false" src="assets/images/icons/youtube.png" alt=""><img draggable="false" src="assets/images/icons/youtube.png" alt=""></span></a>
+          <a draggable="false"
             href="https://steamcommunity.com/profiles/76561198441411688"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Steam"
-            ><span class="icon-float"><img src="assets/images/icons/steam.png" alt=""><img src="assets/images/icons/steam.png" alt=""></span></a>
-          <a
+            ><span class="icon-float"><img draggable="false" src="assets/images/icons/steam.png" alt=""><img draggable="false" src="assets/images/icons/steam.png" alt=""></span></a>
+          <a draggable="false"
             href="https://github.com/keepreverse"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            ><span class="icon-float"><img src="assets/images/icons/github.png" alt=""><img src="assets/images/icons/github.png" alt=""></span></a>
-          <a
+            ><span class="icon-float"><img draggable="false" src="assets/images/icons/github.png" alt=""><img draggable="false" src="assets/images/icons/github.png" alt=""></span></a>
+          <a draggable="false"
             href="https://open.spotify.com/user/wj9qgsy81spwoykpycxt281ca?si=f78c454a54a24ae0"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Spotify"
-            ><span class="icon-float"><img src="assets/images/icons/spotify.png" alt=""><img src="assets/images/icons/spotify.png" alt=""></span></a>
-          <a
+            ><span class="icon-float"><img draggable="false" src="assets/images/icons/spotify.png" alt=""><img draggable="false" src="assets/images/icons/spotify.png" alt=""></span></a>
+          <a draggable="false"
             href="https://discordapp.com/users/355762117951094784"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Discord"
-            ><span class="icon-float"><img src="assets/images/icons/discord.png" alt=""><img src="assets/images/icons/discord.png" alt=""></span></a>
+            ><span class="icon-float"><img draggable="false" src="assets/images/icons/discord.png" alt=""><img draggable="false" src="assets/images/icons/discord.png" alt=""></span></a>
         </div>
       </section>
     </main>

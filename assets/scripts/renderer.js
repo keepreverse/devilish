@@ -1,9 +1,7 @@
-function setupParticles(canvas, motion, coarsePointer, wasBlue) {
+function setupParticles(canvas, motion, wasBlue) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return { setTheme() {} };
+  if (!ctx) return { setTheme() {}, togglePause() {} };
 
-  const info = document.getElementById('renderer-info');
-  const status = document.getElementById('renderer-status');
   const particles = [];
   const pointer = { x: 0, y: 0 };
   let width = 0;
@@ -11,19 +9,34 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
   let frame = 0;
   let previous = 0;
   let spawn = 0;
-  let lastDebug = 0;
-  let fps = 60;
+  let maxParticles = 0;
+  let particleSize = 0;
+  let rainCount = 0;
   let blue = wasBlue;
   let blend = Number(blue);
   let rain = [];
   let paused = false;
-  let debug = false;
-  let particleInfo = false;
-  let drawing = true;
 
   function resize() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    const oldWidth = width;
+    const oldHeight = height;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+
+    // Count follows visible CSS area, while the short side limits each shape.
+    const area = width * height;
+    maxParticles = Math.min(120, Math.max(12, Math.round(area / 14500)));
+    particleSize = Math.min(9, Math.max(3, Math.min(width, height) / 100));
+    rainCount = Math.round(8 + maxParticles * 0.35);
+    particles.length = Math.min(particles.length, maxParticles);
+    rain.length = Math.min(rain.length, rainCount);
+    for (const particle of particles) {
+      particle.x *= width / oldWidth;
+      particle.y *= height / oldHeight;
+      particle.resize(particleSize);
+    }
+
     // Bound the backing buffer on high-density phones and 4K monitors.
     const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3200000 / Math.max(1, width * height)));
     canvas.width = Math.round(width * density);
@@ -36,10 +49,9 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
   }
 
   function addParticle() {
-    const coarse = coarsePointer.matches;
     particles.push(new Particle(
       Math.random() * width, Math.random() * height,
-      coarse ? 5 : 10, coarse ? 0.4 : 0.2
+      particleSize
     ));
   }
 
@@ -69,7 +81,6 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
 
   function drawParticles(seconds) {
     ctx.clearRect(0, 0, width, height);
-    if (!drawing) return;
 
     for (let index = particles.length - 1; index >= 0; index--) {
       const particle = particles[index];
@@ -79,7 +90,6 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
         particles.splice(index, 1);
       } else {
         particle.draw(ctx, blend);
-        if (particleInfo) particle.draw_info(ctx);
       }
     }
   }
@@ -92,11 +102,10 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
     const seconds = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
     previous = now;
 
-    if (!paused && drawing) {
-      // The old setup started the emitter twice. Keep its visible density with one clock.
-      spawn += seconds * (coarsePointer.matches ? 16 : 60);
+    if (!paused) {
+      spawn += seconds * maxParticles / Particle.lifetime;
       while (spawn >= 1) {
-        addParticle();
+        if (particles.length < maxParticles) addParticle();
         spawn--;
       }
     }
@@ -105,17 +114,6 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
     blend = blue ? Math.min(1, blend + step) : Math.max(0, blend - step);
     drawParticles(paused ? 0 : seconds);
     if (rain.length) drawRain(now);
-
-    if (debug && seconds > 0) {
-      fps += (1 / seconds - fps) * 0.15;
-      if (now - lastDebug >= 150) {
-        info.textContent = Math.round(fps) + ' fps @ ' + width + '×' + height;
-        status.textContent = (paused ? '[PAUSED] ' : '') +
-          (particleInfo ? '[PARTICLES INFO] ' : '') + (drawing ? '' : '[DRAWING OFF] ') +
-          'mouse: [' + Math.round(pointer.x) + ', ' + Math.round(pointer.y) + '] | particles: ' + particles.length;
-        lastDebug = now;
-      }
-    }
 
     frame = requestAnimationFrame(draw);
   }
@@ -133,14 +131,8 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
     }
   }
 
-  function handleKey(event) {
-    if (event.code === 'Space') paused = !paused;
-    if (event.code === 'KeyQ') {
-      debug = !debug;
-      if (!debug) info.textContent = status.textContent = '';
-    }
-    if (event.code === 'KeyW') particleInfo = !particleInfo;
-    if (event.code === 'KeyE') drawing = !drawing;
+  function togglePause() {
+    paused = !paused;
   }
 
   function setTheme(isBlue) {
@@ -150,11 +142,11 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
       return;
     }
     const now = performance.now();
-    rain = Array.from({ length: coarsePointer.matches ? 24 : 54 }, () => ({
+    rain = Array.from({ length: rainCount }, () => ({
       x: 0.35 + Math.random() * 0.95,
       y: Math.random() * 0.58 - 0.2,
-      length: 10 + Math.random() * 12,
-      weight: 1 + Math.random() * 2,
+      length: (1.2 + Math.random() * 1.3) * particleSize,
+      weight: 0.75 + Math.random() * particleSize / 5,
       duration: 680 + Math.random() * 380,
       start: now + Math.random() * 140
     }));
@@ -171,9 +163,9 @@ function setupParticles(canvas, motion, coarsePointer, wasBlue) {
 
   resize();
   if (!motion.matches) {
-    const initialPopulation = coarsePointer.matches ? 8 : 30;
+    const initialPopulation = Math.floor(maxParticles / 4);
     for (let index = 0; index < initialPopulation; index++) addParticle();
   }
   updateLoop();
-  return { setTheme, handleKey };
+  return { setTheme, togglePause };
 }

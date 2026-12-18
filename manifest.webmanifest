@@ -1,0 +1,10 @@
+{
+  "name": "reversE | Devilish",
+  "short_name": "Devilish",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080001",
+  "icons": [
+    { "src": "assets/images/favicon.png", "sizes": "600x600", "type": "image/png" }
+  ]
+}

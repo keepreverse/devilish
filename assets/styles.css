@@ -30,6 +30,20 @@
 * {
     margin: 0;
     padding: 0;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+a, img, button, video {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+button {
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
 }
 
 body {
@@ -44,13 +58,6 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-}
-
-.debug {
-    padding: 30px;
-    font-family: monospace;
-    color: var(--accent);
-    text-shadow: 0 0 5px var(--halo);
 }
 
 #canvas-background {
@@ -192,7 +199,7 @@ p.nickname {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(var(--card-scale, 0.94));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -327,13 +334,12 @@ p.nickname {
     text-decoration: none;
     margin: 2px;
     display: inline-block;
-    -webkit-tap-highlight-color: transparent;
 }
 
 .content a::before {
     content: "";
     position: absolute;
-    inset: -5px -2px;
+    inset: -8px -4px;
 }
 
 .icon-float {
@@ -390,13 +396,31 @@ p.nickname {
     50% { translate: 0 -5px; }
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-[tabindex="0"]:focus-visible {
-    outline: 2px solid var(--accent);
+/* Keep keyboard focus distinct without the browser's rectangular link highlight. */
+:where(a, button, input):focus {
+    outline: none;
+}
+
+button:focus-visible, input:focus-visible {
+    outline: 1px solid var(--accent);
     outline-offset: 3px;
+}
+
+.content a:focus-visible::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 25%;
+    right: 25%;
+    height: 2px;
+    background: var(--accent);
     border-radius: 2px;
+}
+
+@media (forced-colors: active) {
+    a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 2px solid Highlight;
+    }
 }
 
 .music-container {
@@ -420,7 +444,7 @@ input:focus-visible,
     background: transparent;
     cursor: pointer;
     color: var(--accent);
-    font-size: inherit;
+    font-size: 15px;
     font-family: comfortaa-medium;
     border-radius: 30px;
     display: inline-block;
@@ -449,7 +473,7 @@ input:focus-visible,
     pointer-events: none;
     transition: opacity 0.35s ease, transform 0.35s var(--motion-ease), border-color var(--theme-time);
     background: rgba(0, 0, 0, 0.3);
-    padding: 10px 20px;
+    padding: 8px 18px;
     border-radius: 30px;
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
@@ -461,7 +485,7 @@ input:focus-visible,
     left: 0; right: 0;
     margin: 0 auto;
     box-sizing: border-box;
-    width: min(244px, 100%);
+    width: min(226px, 100%);
     max-width: none;
 }
 
@@ -587,7 +611,7 @@ input:focus-visible,
     width: 100%;
     margin: auto;
     position: relative;
-    padding-bottom: 10px;
+    padding-bottom: 6px;
 }
 
 .progress-slider {
@@ -671,117 +695,48 @@ input:focus-visible,
     background: radial-gradient(circle, currentColor, transparent 70%);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-height: 600px) {
     .container {
-        transform: translate(-50%, -50%) scale(0.9);
-        max-width: 70%;
+        --card-scale: 0.84;
         padding: 18px;
     }
 
-    .header {
-        gap: 20px;
-    }
-
+    .header { gap: 20px; }
+    .music-prompt { font-size: 14px; }
+    .music-controls { width: min(210px, 100%); }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 480px) {
     .container {
-        max-width: 80%;
+        --card-scale: 0.79;
         padding: 15px;
-        transform: translate(-50%, -50%) scale(0.85);
     }
 
-    .portrait {
-        width: 50px;
-        height: 50px;
-    }
-
-    .name h1 {
-        font-size: 26px;
-        margin-bottom: 6px;
-    }
-
-    .content .links {
-        flex-wrap: wrap;
-    }
-
-    .content .links img {
-        width: 22px;
-        margin: 4px;
-    }
-
-    .music-container {
-        max-width: 90vw;
-    }
-
-    .music-prompt {
-        font-size: 16px;
-    }
-
-    body::before, body::after {
-        animation-duration: 30s;
-    }
+    .portrait { width: 50px; height: 50px; }
+    .name h1 { font-size: 26px; margin-bottom: 6px; }
+    .content .links img { width: 22px; margin: 4px; }
+    .music-container { max-width: 90vw; }
+    .music-controls { width: min(192px, 100%); padding: 6px 12px; }
+    body::before, body::after { animation-duration: 30s; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-height: 365px) {
     .container {
-        max-width: 90%;
+        --card-scale: 0.74;
         padding: 12px;
-        transform: translate(-50%, -50%) scale(0.8);
     }
 
-    .header {
-        flex-direction: row;
-        gap: 15px;
-    }
-
-    .portrait {
-        width: 50px;
-        height: 50px;
-    }
-
-    .name h1 {
-        font-size: 24px;
-    }
-
-    .content .links {
-        flex-wrap: wrap;
-    }
-
-    .content .links img {
-        width: 24px;
-        margin: 4px;
-    }
-
-    .music-container {
-        max-width: 80vw;
-    }
-
-    .music-prompt {
-        font-size: 16px;
-    }
-
-    .music-controls {
-        width: min(188px, 100%);
-        padding: 8px 12px;
-    }
+    .header { gap: 15px; }
+    .name h1 { font-size: 24px; }
+    .content .links img { width: 24px; }
+    .music-prompt { font-size: 13px; min-height: 44px; }
+    .music-controls { width: min(174px, 100%); padding: 5px 10px; }
+    .time-display { font-size: 11px; margin-top: 2px; }
 }
 
 @media (max-width: 360px) {
-    .container {
-        max-width: 95%;
-        transform: translate(-50%, -50%) scale(0.75);
-    }
-
-    .name h1 {
-        font-size: 20px;
-    }
-
-    .content .links img {
-        width: 24px;
-        margin: 4px;
-    }
-
+    .container { --card-scale: 0.7; }
+    .name h1 { font-size: 22px; }
 }
 
 @media (max-height: 560px) {
@@ -835,7 +790,14 @@ input:focus-visible,
     }
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
+    #reality-switch-btn::after {
+        content: "";
+        position: absolute;
+        inset: -9px -5px;
+        pointer-events: auto;
+    }
+
 
     .volume-slider,
     .progress-slider {
@@ -873,10 +835,10 @@ video {
     background: rgba(0, 0, 0, 0.3);
     border: 2px solid var(--control-border);
     color: var(--accent);
-    padding: 10px 25px;
+    padding: 9px 22px;
     border-radius: 30px;
     font-family: comfortaa-medium;
-    font-size: 16px;
+    font-size: 15px;
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
     cursor: pointer;
@@ -931,14 +893,14 @@ video {
     opacity: 1;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 480px) {
     .reality-switcher {
         bottom: calc(20px + env(safe-area-inset-bottom));
     }
 
     #reality-switch-btn {
-        padding: 8px 16px;
-        font-size: 14px;
+        padding: 7px 15px;
+        font-size: 13px;
     }
 }
 
@@ -948,8 +910,8 @@ video {
     }
 
     #reality-switch-btn {
-        padding: 6px 12px;
-        font-size: 12px;
+        padding: 5px 11px;
+        font-size: 11.5px;
     }
 }
 
@@ -1034,8 +996,6 @@ p.nickname, .time-display, .play-pause-btn {
         gap: 8px;
     }
 
-    .debug { position: fixed; top: 0; padding: 4px; }
-
     .music-container, .container, .reality-switcher {
         position: relative;
         inset: auto;
@@ -1046,7 +1006,12 @@ p.nickname, .time-display, .play-pause-btn {
     .music-container { min-height: 50px; width: min(280px, 100%); }
     .music-controls { position: relative; margin-inline: auto; }
     .music-controls[inert] { display: none; }
-    .container { box-sizing: border-box; max-width: 100%; }
+    .container {
+        transform: scale(var(--card-scale));
+        box-sizing: border-box;
+        max-width: 100%;
+        margin-block: -16px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
