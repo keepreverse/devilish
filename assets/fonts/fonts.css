@@ -1,9 +1,13 @@
 @font-face {
-	font-family: comfortaa-medium;
-	src: url("Comfortaa-Medium.ttf");
+    font-family: "Exo 2";
+    src: url("exo-2.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
 }
 
 @font-face {
-	font-family: comfortaa-light;
-	src: url("Comfortaa-Light.ttf");
+    font-family: "Outfit";
+    src: url("outfit.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
 }

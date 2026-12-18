@@ -51,7 +51,7 @@ button {
 }
 
 body {
-    font-family: comfortaa-light;
+    font: 320 16px Outfit, sans-serif;
     background: linear-gradient(-45deg, #100000, #000000, #100000);
     background-size: 100% 100%;
     overflow-x: hidden;
@@ -285,8 +285,8 @@ p.nickname {
 }
 
 .name h1 {
-    font: 36px/1.1 comfortaa-medium, sans-serif;
-    letter-spacing: -0.035em;
+    font: 510 37px/1.06 "Exo 2", sans-serif;
+    letter-spacing: -0.025em;
     margin-bottom: 4px;
     display: inline-grid;
 }
@@ -340,7 +340,7 @@ p.nickname {
 
 .content a {
     position: relative;
-    font: 18px comfortaa-medium, sans-serif;
+    font: 18px Outfit, sans-serif;
     text-decoration: none;
     margin: 2px;
     display: inline-block;
@@ -468,7 +468,7 @@ button:focus-visible, input:focus-visible {
     color: var(--accent);
     font-size: 15px;
     letter-spacing: .025em;
-    font-family: comfortaa-medium, sans-serif;
+    font-family: Outfit, sans-serif;
     border-radius: 30px;
     display: inline-block;
     transition: transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
@@ -590,7 +590,7 @@ button:focus-visible, input:focus-visible {
 .player-track {
     position: relative;
     height: 44px;
-    font: 12px/16px comfortaa-medium, sans-serif;
+    font: 400 13px/16px Outfit, sans-serif;
     font-variant-numeric: tabular-nums;
 }
 
@@ -604,7 +604,7 @@ button:focus-visible, input:focus-visible {
 }
 
 #duration, #volume-level {
-    font-family: comfortaa-light, sans-serif;
+    font-weight: 300;
     opacity: .85;
 }
 
@@ -709,6 +709,29 @@ button:focus-visible, input:focus-visible {
     transition: color var(--theme-time);
 }
 
+@keyframes cursor-breathe {
+    0%, 100% { opacity: .14; scale: .88; }
+    48% { opacity: .54; scale: 1.14; }
+}
+
+.pointer-aura {
+    position: absolute;
+    top: -19px;
+    left: -19px;
+    width: 38px;
+    height: 38px;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.pointer-aura::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: radial-gradient(circle, currentColor 6%, transparent 68%);
+    animation: cursor-breathe 3.8s ease-in-out infinite;
+}
+
 .pointer-effects i {
     position: absolute;
     top: -5px;
@@ -749,14 +772,14 @@ button:focus-visible, input:focus-visible {
     }
 
     .header { gap: 15px; }
-    .name h1 { font-size: 24px; }
+    .name h1 { font-size: 26px; }
     .link-icon { width: 24px; }
     .music-prompt { font-size: 13px; min-height: 44px; }
 }
 
 @media (max-width: 360px) {
     .container { --card-scale: 0.7; }
-    .name h1 { font-size: 22px; }
+    .name h1 { font-size: 24px; }
 }
 
 @media (max-height: 560px) {
@@ -801,7 +824,8 @@ video {
     color: var(--accent);
     padding: 9px 22px;
     border-radius: 30px;
-    font-family: comfortaa-medium;
+    font-family: Outfit, sans-serif;
+    letter-spacing: .025em;
     font-size: 15px;
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
@@ -862,7 +886,7 @@ video {
 
     #reality-switch-btn {
         padding: 5px 11px;
-        font-size: 11.5px;
+        font-size: 12.5px;
     }
 }
 
@@ -935,7 +959,7 @@ p.nickname {
     grid-column: 1 / -1;
     margin: 0;
     color: var(--caption);
-    font: 12px comfortaa-medium, sans-serif;
+    font: 12px Outfit, sans-serif;
 }
 
 @media (max-height: 365px) {
