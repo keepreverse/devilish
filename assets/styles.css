@@ -9,7 +9,7 @@
     --tint: #cd18180e;
     --halo: #e0171730;
     --glint: #ed4340;
-    --link-light: #dc24243d;
+    --link-light: #da283235;
     --control-border: #df282848;
     --track: #ed34344d;
 }
@@ -205,10 +205,10 @@ p.nickname {
     align-items: center;
     background:
         linear-gradient(145deg, #ffffff08, transparent 47%),
-        rgba(3, 1, 3, 0.64);
+        rgba(3, 1, 3, 0.48);
     border-radius: 15px;
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     padding: 20px;
     box-shadow:
         inset 0 0 0 1px var(--rim),
@@ -297,7 +297,7 @@ p.nickname {
     background-size: 400% 100%;
     animation: text-wave 8s ease-in-out infinite;
     display: inline-block;
-    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.34);
 }
 
 @keyframes text-wave {
@@ -385,7 +385,7 @@ p.nickname {
 }
 
 .content .links img {
-    filter: brightness(0) invert(20%) sepia(100%) saturate(5000%) hue-rotate(-6deg) brightness(82%) contrast(85%);
+    filter: brightness(0) invert(35%) sepia(65%) saturate(1600%) hue-rotate(332deg) brightness(90%);
 
     width: 30px;
     margin: 0 8px;
@@ -479,14 +479,20 @@ button:focus-visible, input:focus-visible {
     padding: 6px;
     border-radius: 22px;
     border: 1px solid var(--control-border);
-    background: rgba(5, 5, 9, 0.78);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: linear-gradient(145deg, #ffffff08, transparent 47%), rgba(3, 1, 3, 0.39);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     color: var(--highlight);
     transition: color var(--theme-time), border-color var(--theme-time);
 }
 
-.music-controls[inert] { display: none; }
+.music-controls[inert], #sound-btn[hidden] { display: none; }
+
+.music-controls.no-volume {
+    grid-template-columns: 44px minmax(0, 1fr);
+    width: min(270px, 100%);
+    padding-right: 18px;
+}
 .music-controls.visible { animation: player-enter 340ms var(--motion-ease); }
 
 @keyframes player-enter {
@@ -762,15 +768,15 @@ video {
 
 #reality-switch-btn {
     position: relative;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.2);
     border: 2px solid var(--control-border);
     color: var(--accent);
     padding: 9px 22px;
     border-radius: 30px;
     font-family: comfortaa-medium;
     font-size: 15px;
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     cursor: pointer;
     transition: background-color 0.25s ease, color var(--theme-time) ease,
                 border-color var(--theme-time) ease, transform 0.25s var(--motion-ease), scale 150ms ease;
@@ -779,7 +785,7 @@ video {
 
 @media (hover: hover) and (pointer: fine) {
     #reality-switch-btn:hover {
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.34);
         color: var(--highlight);
         border-color: var(--accent);
         transform: scale(1.035);
@@ -800,7 +806,7 @@ video {
     -webkit-text-fill-color: transparent;
     background-size: 400% 100%;
     animation: text-wave 8s ease-in-out infinite;
-    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.34);
 }
 
 .content .links img + img {

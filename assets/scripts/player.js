@@ -39,8 +39,24 @@ function setupPlayer(initialTheme, motion) {
     // Storage is optional when opening the page locally or privately.
   }
 
-  try { media.volume = volume.valueAsNumber; } catch {}
-  if (media.volume !== volume.valueAsNumber) volume.hidden = true;
+  const touch = matchMedia('(pointer: coarse), (hover: none)');
+  function syncVolumeControl() {
+    let available = !touch.matches;
+    if (available) {
+      try {
+        media.volume = volume.valueAsNumber;
+        available = media.volume === volume.valueAsNumber;
+      } catch {
+        available = false;
+      }
+    }
+    if (!available) closeVolume();
+    sound.hidden = !available;
+    controls.classList.toggle('no-volume', !available);
+  }
+
+  syncVolumeControl();
+  touch.addEventListener('change', syncVolumeControl);
 
   function useVideo() {
     return !motion.matches && !connection?.saveData &&
@@ -189,7 +205,7 @@ function setupPlayer(initialTheme, motion) {
     media.id = 'background-video';
     media.classList.remove('standby');
     media.muted = outgoing.muted;
-    if (!volume.hidden) media.volume = volume.valueAsNumber;
+    if (!sound.hidden) media.volume = volume.valueAsNumber;
     source = null;
     resumeAt = scrub = null;
     status.textContent = '';
@@ -268,26 +284,20 @@ function setupPlayer(initialTheme, motion) {
   }
 
   function updateVolume() {
+    if (sound.hidden) return;
     volume.value = media.volume;
     const percent = Math.round(volume.valueAsNumber / Number(volume.max) * 100) + '%';
     volume.style.setProperty('--fill', percent);
     volume.setAttribute('aria-valuetext', percent);
     level.textContent = percent;
     sound.classList.toggle('muted', media.muted || !media.volume);
-    if (volume.hidden) sound.setAttribute('aria-label', media.muted ? 'Unmute' : 'Mute');
   }
 
-  if (volume.hidden) {
-    sound.removeAttribute('aria-expanded');
-    sound.removeAttribute('aria-controls');
-  }
   sound.addEventListener('click', () => {
-    if (volume.hidden) media.muted = !media.muted;
-    else {
-      showVolume(panel.hidden);
-      if (!panel.hidden) volume.focus({ preventScroll: true });
-    }
+    showVolume(panel.hidden);
+    if (!panel.hidden) volume.focus({ preventScroll: true });
   });
+
   function closeVolume() {
     if (!panel.hidden) showVolume(false);
   }
