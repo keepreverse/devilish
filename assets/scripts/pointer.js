@@ -81,25 +81,33 @@ function setupPointer(motion) {
     return dot;
   }
 
-  const trail = Array.from({ length: 16 }, makeDot);
+  const trailDuration = 420;
+  const trailInterval = 12;
+  const trail = Array.from({ length: Math.ceil(trailDuration / trailInterval) }, makeDot);
   const splash = Array.from({ length: 12 }, makeDot);
   let next = 0;
   let lastTrail = -Infinity;
+  let lastX = 0;
+  let lastY = 0;
 
   function animateDot(dot, x, y, dx, dy, duration, opacity) {
     const origin = 'translate3d(' + x + 'px,' + y + 'px,0)';
     const end = 'translate3d(' + (x + dx) + 'px,' + (y + dy) + 'px,0)';
     dot.animate([
       { opacity, transform: origin },
-      { opacity: 0, transform: end + (dx ? ' scale(.4)' : ' scale(1.25)') }
-    ], { duration, easing: 'ease-out' });
+      { opacity: 0, transform: end + (dx || dy ? ' scale(.4)' : ' scale(.72)') }
+    ], { duration, easing: dx || dy ? 'ease-out' : 'linear' });
   }
 
   document.addEventListener('pointermove', event => {
     if (motion.matches || event.pointerType !== 'mouse' || !fine.matches) return;
-    if (event.timeStamp - lastTrail < 16) return;
+    const elapsed = event.timeStamp - lastTrail;
+    if (elapsed < trailInterval) return;
+    if (elapsed < trailDuration && Math.hypot(event.clientX - lastX, event.clientY - lastY) < 4) return;
     lastTrail = event.timeStamp;
-    animateDot(trail[next], event.clientX, event.clientY, 0, 0, 245, 0.16);
+    lastX = event.clientX;
+    lastY = event.clientY;
+    animateDot(trail[next], lastX, lastY, 0, 0, trailDuration, 0.36);
     next = (next + 1) % trail.length;
   }, { passive: true });
 
