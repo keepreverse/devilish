@@ -22,13 +22,16 @@ function setupPlayer(initialTheme, motion) {
   let wantsPlay = false;
   let request = 0;
   let source = null;
-  let position = 0;
+  const positions = { red: 0, blue: 0 };
   let resumeAt = null;
   let scrub = null;
 
   try {
     const saved = JSON.parse(localStorage.getItem('mediaState'));
-    if (Number.isFinite(saved?.time) && saved.time >= 0) position = saved.time;
+    for (const key of Object.keys(positions)) {
+      const time = saved?.[key] ?? (saved?.theme === key ? saved.time : 0);
+      if (Number.isFinite(time) && time >= 0) positions[key] = time;
+    }
   } catch {
     // Storage is optional when opening the page locally or privately.
   }
@@ -48,7 +51,7 @@ function setupPlayer(initialTheme, motion) {
 
   function updateTimeline() {
     const length = source && Number.isFinite(media.duration) ? media.duration : 0;
-    const time = scrub ?? resumeAt ?? (source ? media.currentTime : position);
+    const time = scrub ?? resumeAt ?? (source ? media.currentTime : positions[theme]);
     seek.disabled = !length;
     seek.value = length ? String(time / length * 100) : '0';
     seek.setAttribute('aria-valuetext', clock(time) + ' of ' + clock(length));
@@ -57,9 +60,9 @@ function setupPlayer(initialTheme, motion) {
   }
 
   function save() {
-    position = resumeAt ?? (source ? media.currentTime : position);
+    if (source) positions[theme] = resumeAt ?? media.currentTime;
     try {
-      localStorage.setItem('mediaState', JSON.stringify({ theme, time: position }));
+      localStorage.setItem('mediaState', JSON.stringify(positions));
     } catch {}
   }
 
@@ -69,11 +72,16 @@ function setupPlayer(initialTheme, motion) {
   }
 
   function updateBackdrop() {
-    media.classList.toggle('visible', Boolean(source?.video && !motion.matches &&
-      media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA));
+    if (!source?.video || motion.matches) {
+      media.classList.remove('visible');
+      releaseFrame();
+    } else if (!media.seeking && media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      media.classList.add('visible');
+      releaseFrame();
+    }
   }
 
-  // Pause the outgoing decoder, retaining its last frame until playback starts.
+  // Keep the outgoing frame until the replacement frame is ready.
   function releaseFrame() {
     for (const track of Object.values(tracks)) {
       if (track !== media) track.classList.remove('visible');
@@ -99,7 +107,7 @@ function setupPlayer(initialTheme, motion) {
     if (source?.video) {
       noVideo.add(theme);
       unload();
-      if (wantsPlay) start();
+      prepare();
     } else {
       wantsPlay = false;
       unload();
@@ -109,13 +117,13 @@ function setupPlayer(initialTheme, motion) {
     }
   }
 
-  function start() {
-    wantsPlay = true;
+  function prepare() {
     status.textContent = '';
 
     if (!source) {
       source = { video: useVideo() };
-      resumeAt = position;
+      resumeAt = positions[theme];
+      media.preload = 'auto';
       const filename = theme === 'blue' ? 'db' : 'hp';
       const path = 'assets/music/' + filename + (source.video ? '.mp4' : '.mp3');
       if (media.getAttribute('src') !== path || media.error) {
@@ -125,8 +133,11 @@ function setupPlayer(initialTheme, motion) {
       }
     }
 
-    const currentRequest = ++request;
+    updateTimeline();
+    updateBackdrop();
     updateButton();
+    if (!wantsPlay) return;
+    const currentRequest = ++request;
     media.play().catch(error => {
       if (currentRequest !== request) return;
 
@@ -141,11 +152,16 @@ function setupPlayer(initialTheme, motion) {
     });
   }
 
+  function start() {
+    wantsPlay = true;
+    prepare();
+  }
+
   function pause() {
     request++;
     wantsPlay = false;
     media.pause();
-    releaseFrame();
+    updateBackdrop();
     save();
     updateButton();
   }
@@ -154,8 +170,7 @@ function setupPlayer(initialTheme, motion) {
     if (!source) return;
     save();
     unload();
-    if (wantsPlay) start();
-    else releaseFrame();
+    prepare();
   }
 
   function setTheme(next) {
@@ -173,13 +188,8 @@ function setupPlayer(initialTheme, motion) {
     source = null;
     resumeAt = scrub = null;
     status.textContent = '';
-    if (wantsPlay) {
-      start();
-    } else {
-      releaseFrame();
-      updateBackdrop();
-      updateTimeline();
-    }
+    if (prompt.hidden) prepare();
+    else updateTimeline();
   }
 
   prompt.addEventListener('click', () => {
@@ -197,7 +207,7 @@ function setupPlayer(initialTheme, motion) {
 
   function restorePosition() {
     if (!source) return;
-    if (resumeAt !== null && Number.isFinite(media.duration)) {
+    if (resumeAt !== null && media.currentTime !== resumeAt && Number.isFinite(media.duration)) {
       media.currentTime = Math.min(resumeAt, Math.max(0, media.duration - 0.1));
     }
     resumeAt = null;
@@ -216,10 +226,8 @@ function setupPlayer(initialTheme, motion) {
   onMedia('timeupdate', updateTimeline);
   onMedia('durationchange', updateTimeline);
   onMedia('loadeddata', updateBackdrop);
-  onMedia('playing', () => {
-    updateBackdrop();
-    releaseFrame();
-  });
+  onMedia('seeked', updateBackdrop);
+  onMedia('playing', updateBackdrop);
   onMedia('pause', () => {
     if (media.paused) {
       wantsPlay = false;
