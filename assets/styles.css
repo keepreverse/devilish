@@ -1,5 +1,6 @@
 /* Shared accents for controls, portrait, links and focus states. */
 :root {
+    --ui-scale: .8;
     --theme-time: 420ms;
     --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --accent: #fa4845;
@@ -201,11 +202,19 @@ p.nickname {
     to { opacity: 1; }
 }
 
+#content-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 300px;
+}
+
 .container {
-    position: fixed;
+    position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(var(--card-scale, 0.94));
+    transform: translate(-50%, -50%) scale(var(--ui-scale));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -221,9 +230,9 @@ p.nickname {
         inset 0 1px 0 #ffffff0f,
         inset 0 12px 42px var(--tint),
         0 0 30px var(--halo);
-    min-width: min(250px, 80vw);
+    width: 272px;
     transform-origin: center;
-    max-width: 90vw;
+
 }
 
 .header {
@@ -446,19 +455,13 @@ button:focus-visible, input:focus-visible {
 }
 
 .music-container {
-    position: fixed;
-    top: 10vh;
-    top: max(10svh, env(safe-area-inset-top));
-    width: auto;
-    max-width: 500px;
+    position: absolute;
+    top: max(10%, env(safe-area-inset-top));
+    left: 50%;
+    width: 308px;
+    transform: translateX(-50%) scale(var(--ui-scale));
+    transform-origin: top center;
     z-index: 100;
-    text-align: center;
-    padding: 0 20px;
-    box-sizing: border-box;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    display: inline-block;
 }
 
 .music-prompt {
@@ -513,7 +516,7 @@ button:focus-visible, input:focus-visible {
 
 .music-controls.no-volume {
     grid-template-columns: 44px minmax(0, 1fr);
-    width: min(270px, 100%);
+    width: 100%;
     padding-right: 18px;
 }
 .music-controls.visible { animation: player-enter 340ms var(--motion-ease); }
@@ -589,6 +592,7 @@ button:focus-visible, input:focus-visible {
     position: relative;
     height: 44px;
     font: 400 13px/16px Outfit, sans-serif;
+    font-size: max(13px, 11.5px / var(--ui-scale));
     font-variant-numeric: tabular-nums;
 }
 
@@ -674,14 +678,6 @@ button:focus-visible, input:focus-visible {
 
 /* The hotspot is part of the browser cursor, independent of decorative motion. */
 @media (any-pointer: fine) {
-    html {
-        --pointer: var(--red-cursor);
-    }
-
-    html.blue-theme {
-        --pointer: var(--blue-cursor);
-    }
-
     html, body, #content-wrapper {
         cursor: var(--pointer), auto;
     }
@@ -704,40 +700,6 @@ button:focus-visible, input:focus-visible {
     color: var(--accent);
 }
 
-@keyframes cursor-breathe {
-    0%, 100% { opacity: .65; }
-    50% { opacity: 1; }
-}
-
-.pointer-aura {
-    position: absolute;
-    inset: -8px auto auto -8px;
-    width: 16px;
-    height: 16px;
-    will-change: translate;
-    transition: scale 200ms ease;
-}
-
-.pointer-aura::before, .pointer-aura::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-}
-
-.pointer-aura::before {
-    background: radial-gradient(circle closest-side, currentColor 24%, transparent 92%);
-    animation: cursor-breathe 3.8s ease-in-out infinite;
-}
-
-.pointer-aura::after {
-    background: radial-gradient(circle closest-side, #090609 7%, transparent 34%);
-    opacity: 0;
-    transition: opacity 190ms ease;
-}
-
-.pointer-aura.interactive { scale: 1.24; }
-.pointer-aura.interactive::after { opacity: 1; }
-
 .pointer-effects i {
     position: absolute;
     top: -5px;
@@ -748,59 +710,18 @@ button:focus-visible, input:focus-visible {
     background: radial-gradient(circle, var(--accent), transparent 70%);
 }
 
-@media (max-width: 1024px), (max-height: 600px) {
-    .container {
-        --card-scale: 0.84;
-        padding: 18px;
-    }
-
-    .header { gap: 20px; }
-    .music-prompt { font-size: 14px; }
-}
-
-@media (max-width: 768px), (max-height: 480px) {
-    .container {
-        --card-scale: 0.79;
-        padding: 15px;
-    }
-
-    .portrait { width: 50px; height: 50px; }
-    .name h1 { font-size: 26px; margin-bottom: 6px; }
-    .link-icon { width: 22px; margin: 4px; }
-    .music-container { padding: 0 16px; }
-    body::before, body::after { animation-duration: 30s; }
-}
-
-@media (max-width: 480px), (max-height: 365px) {
-    .container {
-        --card-scale: 0.74;
-        padding: 12px;
-    }
-
-    .header { gap: 15px; }
-    .name h1 { font-size: 26px; }
-    .link-icon { width: 24px; }
-    .music-prompt { font-size: 13px; min-height: 44px; }
-}
-
-@media (max-width: 360px) {
-    .container { --card-scale: 0.7; }
-    .name h1 { font-size: 24px; }
-}
-
-@media (max-height: 560px) {
-    .music-container {
-        max-width: 280px;
-        top: max(8svh, env(safe-area-inset-top));
-        width: auto;
-        padding: 0 10px;
-        left: 0;
-        right: 0;
-        margin: 0 auto;
-    }
-}
-
 @media (pointer: coarse) {
+    body::before, body::after { animation-duration: 30s; }
+
+    .music-controls button::before {
+        content: "";
+        position: absolute;
+        inset: -7px -3px;
+    }
+
+    .music-controls button { position: relative; }
+    .player-track input { border-block: 8px solid transparent; margin-block: -8px; height: 60px; }
+
     #reality-switch-btn::after {
         content: "";
         position: absolute;
@@ -815,10 +736,11 @@ video {
 }
 
 .reality-switcher {
-    position: fixed;
-    bottom: calc(30px + env(safe-area-inset-bottom));
+    position: absolute;
+    bottom: max(4%, env(safe-area-inset-bottom));
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) scale(var(--ui-scale));
+    transform-origin: bottom center;
     z-index: 1001;
     text-align: center;
 }
@@ -886,28 +808,6 @@ video {
 
 .name h1 span + span, .blue-theme .name h1 span:first-child { opacity: 0; }
 .blue-theme .name h1 span + span { opacity: 1; }
-
-@media (max-width: 768px), (max-height: 480px) {
-    .reality-switcher {
-        bottom: calc(20px + env(safe-area-inset-bottom));
-    }
-
-    #reality-switch-btn {
-        padding: 7px 15px;
-        font-size: 13px;
-    }
-}
-
-@media (max-width: 480px) {
-    .reality-switcher {
-        bottom: calc(15px + env(safe-area-inset-bottom));
-    }
-
-    #reality-switch-btn {
-        padding: 5px 11px;
-        font-size: 12.5px;
-    }
-}
 
 .blue-backdrop {
     position: fixed;
@@ -979,34 +879,6 @@ p.nickname {
     margin: 0;
     color: var(--caption);
     font: 12px Outfit, sans-serif;
-}
-
-@media (max-height: 365px) {
-    #content-wrapper {
-        display: grid;
-        width: 100%;
-        min-height: 100svh;
-        box-sizing: border-box;
-        padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
-        grid-template-rows: auto minmax(min-content, 1fr) auto;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .music-container, .container, .reality-switcher {
-        position: relative;
-        inset: auto;
-        transform: none;
-        margin-inline: auto;
-    }
-
-    .music-container { min-height: 50px; width: min(280px, 100%); }
-    .container {
-        transform: scale(var(--card-scale));
-        box-sizing: border-box;
-        max-width: 100%;
-        margin-block: -16px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

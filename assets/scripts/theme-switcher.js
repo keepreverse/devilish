@@ -9,7 +9,16 @@
 
   const particles = setupParticles(document.getElementById('canvas-background'), motion, blue);
   const player = setupPlayer(blue ? 'blue' : 'red', motion);
-  setupPointer(motion);
+  const refreshPointer = setupPointer(motion);
+
+  function fitLayout() {
+    const widthScale = 0.62 + innerWidth / 3000;
+    const heightScale = 0.56 + innerHeight / 2000;
+    const scale = Math.max(0.72, Math.min(0.94, widthScale, heightScale));
+    root.style.setProperty('--ui-scale', scale.toFixed(3));
+  }
+  fitLayout();
+  window.addEventListener('resize', fitLayout, { passive: true });
 
   function updateControls() {
     switchButton.setAttribute('aria-pressed', String(blue));
@@ -19,6 +28,7 @@
   function switchReality() {
     blue = !blue;
     root.classList.toggle('blue-theme', blue);
+    refreshPointer();
     updateControls();
     particles.setTheme(blue);
     try { localStorage.setItem('preferredTheme', blue ? 'blue' : 'red'); } catch {}
