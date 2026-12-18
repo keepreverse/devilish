@@ -7,10 +7,12 @@ function setupPointer(motion) {
 
   function cursorImage(color, radius) {
     ctx.clearRect(0, 0, 32, 32);
-    const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    gradient.addColorStop(0, radius === 7 ? '#120f16' : color);
-    gradient.addColorStop(radius / 16, color);
-    gradient.addColorStop((radius + 1) / 16, color + '60');
+    const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, radius);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(0.16, color + 'ee');
+    gradient.addColorStop(0.33, color + '9c');
+    gradient.addColorStop(0.56, color + '3d');
+    gradient.addColorStop(0.78, color + '12');
     gradient.addColorStop(1, color + '00');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 32, 32);
@@ -19,8 +21,8 @@ function setupPointer(motion) {
 
   const root = document.documentElement;
   for (const [theme, color] of [['red', '#ed3734'], ['blue', '#949bda']]) {
-    root.style.setProperty('--' + theme + '-cursor', cursorImage(color, 4));
-    root.style.setProperty('--' + theme + '-link', cursorImage(color, 7));
+    root.style.setProperty('--' + theme + '-cursor', cursorImage(color, 9));
+    root.style.setProperty('--' + theme + '-link', cursorImage(color, 13));
   }
 
   const fine = matchMedia('(any-pointer: fine)');
@@ -53,7 +55,7 @@ function setupPointer(motion) {
     if (motion.matches || event.pointerType !== 'mouse' || !fine.matches) return;
     if (event.timeStamp - previous < 26) return;
     previous = event.timeStamp;
-    animateDot(trail[next], event.clientX, event.clientY, 0, 0, 390, 0.32);
+    animateDot(trail[next], event.clientX, event.clientY, 0, 0, 310, 0.24);
     next = (next + 1) % trail.length;
   }, { passive: true });
 

@@ -9,8 +9,8 @@
     --tint: #cd18180e;
     --halo: #e0171730;
     --glint: #ed4340;
-    --icon-color: #c64048;
-    --link-light: #da283235;
+    --icon-color: #cd3333;
+    --link-light: #de262450;
     --control-border: #df282848;
     --track: #ed34344d;
 }
@@ -24,7 +24,7 @@
     --halo: #858dde30;
     --glint: #a1a8e3;
     --icon-color: #656caf;
-    --link-light: #9198ed50;
+    --link-light: #9198ed78;
     --control-border: #939be042;
     --track: #969ddc4d;
 }
@@ -187,6 +187,8 @@ body::after {
 }
 
 p.nickname {
+    letter-spacing: 0.018em;
+    line-height: 1.35;
     color: var(--caption);
     text-shadow: 0 0 7px var(--halo);
     animation: pulseText 2s ease-in-out infinite alternate;
@@ -281,7 +283,8 @@ p.nickname {
 }
 
 .name h1 {
-    font-size: 40px;
+    font: 36px/1.1 comfortaa-medium, sans-serif;
+    letter-spacing: -0.035em;
     margin-bottom: 4px;
     display: inline-grid;
 }
@@ -460,7 +463,8 @@ button:focus-visible, input:focus-visible {
     cursor: pointer;
     color: var(--accent);
     font-size: 15px;
-    font-family: comfortaa-medium;
+    letter-spacing: .025em;
+    font-family: comfortaa-medium, sans-serif;
     border-radius: 30px;
     display: inline-block;
     transition: transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
@@ -540,7 +544,7 @@ button:focus-visible, input:focus-visible {
     border: 0;
     border-radius: 50%;
     color: inherit;
-    transition: background-color 200ms, transform 180ms var(--motion-ease);
+    transition: background-color 200ms, color 200ms, transform 180ms var(--motion-ease);
 }
 
 .music-controls .play-pause-btn {
@@ -572,10 +576,12 @@ button:focus-visible, input:focus-visible {
 #sound-btn[aria-expanded="true"] { background-color: var(--tint); }
 
 @media (hover: hover) and (pointer: fine) {
-    .music-controls button:hover { transform: scale(1.07); background-color: var(--tint); }
+    .play-pause-btn:hover { transform: scale(1.07); background-color: var(--tint); }
+    #sound-btn:hover { background-color: var(--halo); }
 }
 
-.music-controls button:active { transform: scale(.91); }
+.play-pause-btn:active { transform: scale(.91); }
+#sound-btn:active { color: var(--accent); }
 
 .player-track {
     position: relative;
@@ -593,7 +599,10 @@ button:focus-visible, input:focus-visible {
     pointer-events: none;
 }
 
-#duration { opacity: .78; }
+#duration, #volume-level {
+    font-family: comfortaa-light, sans-serif;
+    opacity: .85;
+}
 
 .meter {
     position: absolute;
@@ -784,26 +793,29 @@ video {
 #reality-switch-btn {
     position: relative;
     background: rgba(0, 0, 0, 0.2);
-    border: 2px solid var(--control-border);
+    border: 1px solid var(--control-border);
     color: var(--accent);
     padding: 9px 22px;
     border-radius: 30px;
-    font-family: comfortaa-medium;
-    font-size: 15px;
+    font-family: comfortaa-medium, sans-serif;
+    font-size: 14px;
+    letter-spacing: .035em;
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
     cursor: pointer;
     transition: background-color 0.25s ease, color var(--theme-time) ease,
-                border-color var(--theme-time) ease, transform 0.25s var(--motion-ease), scale 150ms ease;
+                border-color 280ms ease, box-shadow 320ms ease, text-shadow 280ms ease,
+                scale 150ms ease;
     isolation: isolate;
 }
 
 @media (hover: hover) and (pointer: fine) {
     #reality-switch-btn:hover {
-        background: rgba(0, 0, 0, 0.34);
+        background-color: var(--tint);
         color: var(--highlight);
-        border-color: var(--accent);
-        transform: scale(1.035);
+        border-color: transparent;
+        box-shadow: inset 0 -7px 20px -7px var(--control-border);
+        text-shadow: 0 0 10px var(--link-light);
     }
 }
 
