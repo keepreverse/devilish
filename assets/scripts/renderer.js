@@ -3,7 +3,7 @@ function setupParticles(canvas, motion, wasBlue) {
   if (!ctx) return { setTheme() {}, togglePause() {} };
 
   const particles = [];
-  const pointer = { x: 0, y: 0, range: 0, active: false };
+  const pointer = { x: 0, y: 0, active: false };
   let width = 0;
   let height = 0;
   let frame = 0;
@@ -42,7 +42,6 @@ function setupParticles(canvas, motion, wasBlue) {
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     ctx.setTransform(density, 0, 0, density, 0, 0);
-    pointer.range = Math.min(290, Math.sqrt(area) * 0.22);
 
     if (!frame && !motion.matches) drawParticles(0);
   }
@@ -81,10 +80,13 @@ function setupParticles(canvas, motion, wasBlue) {
   function drawParticles(seconds) {
     ctx.clearRect(0, 0, width, height);
     const response = 1 - Math.exp(-seconds / 0.11);
+    const strength = pointer.active ? Math.min(0.5, 360 / width) : 0;
+    const offsetX = (pointer.x - width / 2) * strength;
+    const offsetY = (pointer.y - height / 2) * strength;
 
     for (let index = particles.length - 1; index >= 0; index--) {
       const particle = particles[index];
-      particle.animate(seconds, pointer, response);
+      particle.animate(seconds, offsetX, offsetY, response);
 
       if (!particle.is_alive()) {
         particles.splice(index, 1);

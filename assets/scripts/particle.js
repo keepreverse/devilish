@@ -6,6 +6,8 @@ class Particle {
     this.y = y;
     this.i = 0;
     this.depth = Math.random();
+    // Keep the opposing parallax layers, with a slight bias toward the pointer.
+    this.parallax = 2 * this.depth - 0.88;
     const angle = Math.random() * Math.PI * 2;
     const drift = 5 + this.depth * 9;
     this.vx = this.driftX = Math.cos(angle) * drift;
@@ -20,17 +22,10 @@ class Particle {
     this.size = size * (0.18 + this.depth * 0.82);
   }
 
-  animate(seconds, pointer, response) {
+  animate(seconds, offsetX, offsetY, response) {
     this.i += seconds;
-    const dx = pointer.x - this.x;
-    const dy = pointer.y - this.y;
-    // Slow down near the pointer, and cap the speed of distant particles.
-    const pull = pointer.active
-      ? (0.32 + this.depth * 0.56) * pointer.range /
-        Math.sqrt(pointer.range * pointer.range + dx * dx + dy * dy)
-      : 0;
-    this.vx += (this.driftX + dx * pull - this.vx) * response;
-    this.vy += (this.driftY + dy * pull - this.vy) * response;
+    this.vx += (this.driftX + offsetX * this.parallax - this.vx) * response;
+    this.vy += (this.driftY + offsetY * this.parallax - this.vy) * response;
     this.x += this.vx * seconds;
     this.y += this.vy * seconds;
   }
