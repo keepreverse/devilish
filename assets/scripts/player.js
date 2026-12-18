@@ -12,6 +12,9 @@ function setupPlayer(initialTheme, motion) {
   const play = document.getElementById('play-pause-btn');
   const volume = document.getElementById('volume-slider');
   const seek = document.getElementById('progress-slider');
+  const sound = document.getElementById('sound-btn');
+  const panel = document.getElementById('volume-panel');
+  const level = document.getElementById('volume-level');
   const elapsed = document.getElementById('current-time');
   const duration = document.getElementById('duration');
   const status = document.getElementById('player-status');
@@ -54,6 +57,7 @@ function setupPlayer(initialTheme, motion) {
     const time = scrub ?? resumeAt ?? (source ? media.currentTime : positions[theme]);
     seek.disabled = !length;
     seek.value = length ? String(time / length * 100) : '0';
+    seek.style.setProperty('--fill', seek.value + '%');
     seek.setAttribute('aria-valuetext', clock(time) + ' of ' + clock(length));
     elapsed.textContent = clock(time);
     duration.textContent = clock(length);
@@ -184,6 +188,7 @@ function setupPlayer(initialTheme, motion) {
     media = tracks[theme];
     media.id = 'background-video';
     media.classList.remove('standby');
+    media.muted = outgoing.muted;
     if (!volume.hidden) media.volume = volume.valueAsNumber;
     source = null;
     resumeAt = scrub = null;
@@ -255,8 +260,54 @@ function setupPlayer(initialTheme, motion) {
     });
   }
 
-  volume.addEventListener('input', () => { media.volume = volume.valueAsNumber; });
-  onMedia('volumechange', () => { volume.value = media.volume; });
+  function showVolume(open) {
+    panel.hidden = !open;
+    seek.parentElement.hidden = open;
+    sound.setAttribute('aria-expanded', String(open));
+    sound.setAttribute('aria-label', open ? 'Show playback position' : 'Volume');
+  }
+
+  function updateVolume() {
+    volume.value = media.volume;
+    const percent = Math.round(volume.valueAsNumber / Number(volume.max) * 100) + '%';
+    volume.style.setProperty('--fill', percent);
+    volume.setAttribute('aria-valuetext', percent);
+    level.textContent = percent;
+    sound.classList.toggle('muted', media.muted || !media.volume);
+    if (volume.hidden) sound.setAttribute('aria-label', media.muted ? 'Unmute' : 'Mute');
+  }
+
+  if (volume.hidden) {
+    sound.removeAttribute('aria-expanded');
+    sound.removeAttribute('aria-controls');
+  }
+  sound.addEventListener('click', () => {
+    if (volume.hidden) media.muted = !media.muted;
+    else {
+      showVolume(panel.hidden);
+      if (!panel.hidden) volume.focus({ preventScroll: true });
+    }
+  });
+  function closeVolume() {
+    if (!panel.hidden) showVolume(false);
+  }
+  for (const event of ['pointerdown', 'focusin']) {
+    document.addEventListener(event, ({ target }) => {
+      if (!panel.hidden && !sound.contains(target) && !panel.contains(target)) closeVolume();
+    });
+  }
+  controls.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      closeVolume();
+      sound.focus();
+    }
+  });
+  volume.addEventListener('input', () => {
+    media.volume = volume.valueAsNumber;
+    updateVolume();
+  });
+  onMedia('volumechange', updateVolume);
+  updateVolume();
   window.addEventListener('pagehide', save);
 
   function updatePreference() {

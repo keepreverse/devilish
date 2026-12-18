@@ -42,36 +42,35 @@
         <span class="levitating">*click on me*</span>
       </button>
       <div class="music-controls" id="music-controls" inert>
-        <div class="controls-row">
-          <button class="play-pause-btn" id="play-pause-btn" type="button" aria-label="Play soundtrack"></button>
-          <input
-            type="range"
-            class="volume-slider"
-            id="volume-slider"
-            aria-label="Volume"
-            min="0"
-            max="0.6"
-            step="0.01"
-            value="0.3"
-          />
-        </div>
-
-        <div class="progress-container">
-          <input
-            type="range"
-            class="progress-slider"
-            id="progress-slider"
-            aria-label="Playback position" disabled
-            min="0"
-            max="100"
-            step="0.1"
-            value="0"
-          />
+        <button class="play-pause-btn" id="play-pause-btn" type="button" aria-label="Play soundtrack">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play-symbol" d="M6 5.3Q6 2.8 8.3 4L20 10.7Q22 12 20 13.3L8.3 20Q6 21.2 6 18.7Z"/>
+            <g class="pause-symbol">
+              <rect x="5.5" y="4" width="4.5" height="16" rx="1.6"/>
+              <rect x="14" y="4" width="4.5" height="16" rx="1.6"/>
+            </g>
+          </svg>
+        </button>
+        <div class="player-track">
           <div class="time-display" aria-hidden="true">
             <span id="current-time">0:00</span>
+            <span class="meter"><i></i><i></i><i></i><i></i><i></i></span>
             <span id="duration">0:00</span>
           </div>
+          <input type="range" id="progress-slider" aria-label="Playback position" disabled
+            min="0" max="100" step="0.1" value="0"/>
         </div>
+        <div class="player-track" id="volume-panel" hidden>
+          <label for="volume-slider">Volume <span id="volume-level"></span></label>
+          <input type="range" id="volume-slider" min="0" max="0.6" step="0.01" value="0.3"/>
+        </div>
+        <button id="sound-btn" type="button" aria-label="Volume" aria-controls="volume-panel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M16 9q2.5 3 0 6M19 6q5 6 0 12"/>
+            <path class="silent" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
         <p id="player-status" role="status"></p>
       </div>
     </div>
