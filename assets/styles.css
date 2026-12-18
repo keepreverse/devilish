@@ -9,6 +9,7 @@
     --tint: #cd18180e;
     --halo: #e0171730;
     --glint: #ed4340;
+    --icon-color: #c64048;
     --link-light: #da283235;
     --control-border: #df282848;
     --track: #ed34344d;
@@ -22,6 +23,7 @@
     --tint: #9399ff0e;
     --halo: #858dde30;
     --glint: #a1a8e3;
+    --icon-color: #656caf;
     --link-light: #9198ed50;
     --control-border: #939be042;
     --track: #969ddc4d;
@@ -236,8 +238,7 @@ p.nickname {
     border-radius: 50%;
     border: 2px solid var(--rim);
     box-shadow: 0 0 14px var(--halo);
-    color: var(--glint);
-    transition: color var(--theme-time), box-shadow var(--theme-time), border-color var(--theme-time);
+    transition: box-shadow var(--theme-time) var(--motion-ease), border-color var(--theme-time) var(--motion-ease);
 }
 
 /* Both layers trace the same edge. The portrait covers the centre of the arc. */
@@ -248,18 +249,22 @@ p.nickname {
     border-radius: inherit;
     pointer-events: none;
     animation: orbit 6s linear infinite;
+    background-color: var(--glint);
+    -webkit-mask-image: var(--shape);
+    mask-image: var(--shape);
+    transition: background-color var(--theme-time) var(--motion-ease);
 }
 
 .portrait::before {
     opacity: 0.57;
-    background: conic-gradient(from 3deg, transparent 272deg, currentColor 357deg, transparent);
+    --shape: conic-gradient(from 3deg, transparent 272deg, #000 357deg, transparent);
 }
 
 .portrait::after {
     inset: -12px;
-    background:
-        radial-gradient(ellipse 3px 1.5px at 50% 11px, currentColor, transparent),
-        radial-gradient(circle 6px at 50% 11px, currentColor, transparent);
+    --shape:
+        radial-gradient(ellipse 3px 1.5px at 50% 11px, #000, transparent),
+        radial-gradient(circle 6px at 50% 11px, #000, transparent);
     opacity: 0.36;
     animation-name: orbit, shimmer;
     animation-duration: 6s, 3s;
@@ -358,7 +363,7 @@ p.nickname {
 }
 
 .content a:is(:focus-visible, :active) {
-    filter: brightness(1.13) drop-shadow(0 0 3px currentColor);
+    filter: drop-shadow(0 0 3px currentColor);
 }
 
 .content a:is(:focus-visible, :active) .icon-float {
@@ -369,7 +374,7 @@ p.nickname {
 
 @media (any-hover: hover) and (any-pointer: fine) {
     .content a:hover {
-        filter: brightness(1.13) drop-shadow(0 0 3px currentColor);
+        filter: drop-shadow(0 0 3px currentColor);
     }
 
     .content a:hover .icon-float {
@@ -384,9 +389,19 @@ p.nickname {
     transition-duration: 90ms;
 }
 
-.content .links img {
-    filter: brightness(0) invert(35%) sepia(65%) saturate(1600%) hue-rotate(332deg) brightness(90%);
+.icon-youtube { --icon: url("images/icons/youtube.png"); }
+.icon-steam { --icon: url("images/icons/steam.png"); }
+.icon-github { --icon: url("images/icons/github.png"); }
+.icon-spotify { --icon: url("images/icons/spotify.png"); }
+.icon-discord { --icon: url("images/icons/discord.png"); }
 
+.link-icon {
+    display: inline-block;
+    aspect-ratio: 1;
+    background-color: var(--icon-color);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    transition: background-color var(--theme-time) var(--motion-ease);
     width: 30px;
     margin: 0 8px;
 }
@@ -709,7 +724,7 @@ button:focus-visible, input:focus-visible {
 
     .portrait { width: 50px; height: 50px; }
     .name h1 { font-size: 26px; margin-bottom: 6px; }
-    .content .links img { width: 22px; margin: 4px; }
+    .link-icon { width: 22px; margin: 4px; }
     .music-container { padding: 0 16px; }
     body::before, body::after { animation-duration: 30s; }
 }
@@ -722,7 +737,7 @@ button:focus-visible, input:focus-visible {
 
     .header { gap: 15px; }
     .name h1 { font-size: 24px; }
-    .content .links img { width: 24px; }
+    .link-icon { width: 24px; }
     .music-prompt { font-size: 13px; min-height: 44px; }
 }
 
@@ -809,25 +824,12 @@ video {
     text-shadow: 0 0 5px rgba(0, 0, 0, 0.34);
 }
 
-.content .links img + img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    filter: brightness(0) invert(50%) sepia(100%) saturate(225%) hue-rotate(197deg) brightness(72%);
+.name h1 span {
+    transition: opacity var(--theme-time) var(--motion-ease);
 }
 
-.content .links img, .name h1 span {
-    transition: opacity 390ms ease-in-out;
-}
-
-.content .links img + img, .name h1 span + span,
-.blue-theme .content .links img:first-child, .blue-theme .name h1 span:first-child {
-    opacity: 0;
-}
-
-.blue-theme .content .links img + img, .blue-theme .name h1 span + span {
-    opacity: 1;
-}
+.name h1 span + span, .blue-theme .name h1 span:first-child { opacity: 0; }
+.blue-theme .name h1 span + span { opacity: 1; }
 
 @media (max-width: 768px), (max-height: 480px) {
     .reality-switcher {
