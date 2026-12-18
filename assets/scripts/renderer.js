@@ -3,7 +3,7 @@ function setupParticles(canvas, motion, wasBlue) {
   if (!ctx) return { setTheme() {}, togglePause() {} };
 
   const particles = [];
-  const pointer = { x: 0, y: 0 };
+  const pointer = { x: 0, y: 0, range: 0, active: false };
   let width = 0;
   let height = 0;
   let frame = 0;
@@ -42,8 +42,7 @@ function setupParticles(canvas, motion, wasBlue) {
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     ctx.setTransform(density, 0, 0, density, 0, 0);
-    pointer.x = width / 2;
-    pointer.y = height / 2;
+    pointer.range = Math.min(290, Math.sqrt(area) * 0.22);
 
     if (!frame && !motion.matches) drawParticles(0);
   }
@@ -81,10 +80,11 @@ function setupParticles(canvas, motion, wasBlue) {
 
   function drawParticles(seconds) {
     ctx.clearRect(0, 0, width, height);
+    const response = 1 - Math.exp(-seconds / 0.11);
 
     for (let index = particles.length - 1; index >= 0; index--) {
       const particle = particles[index];
-      particle.animate(seconds, pointer.x, pointer.y, width, height);
+      particle.animate(seconds, pointer, response);
 
       if (!particle.is_alive()) {
         particles.splice(index, 1);
@@ -152,10 +152,25 @@ function setupParticles(canvas, motion, wasBlue) {
     }));
   }
 
-  document.addEventListener('pointermove', event => {
+  function followPointer(event) {
+    if (!event.isPrimary) return;
+    pointer.active = true;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
-  }, { passive: true });
+  }
+
+  function releasePointer() {
+    pointer.active = false;
+  }
+
+  document.addEventListener('pointermove', followPointer, { passive: true });
+  document.addEventListener('pointerdown', followPointer, { passive: true });
+  document.addEventListener('pointerup', event => {
+    if (event.pointerType === 'touch' && event.isPrimary) releasePointer();
+  });
+  document.addEventListener('pointercancel', releasePointer);
+  document.documentElement.addEventListener('pointerleave', releasePointer);
+  window.addEventListener('blur', releasePointer);
 
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', updateLoop);

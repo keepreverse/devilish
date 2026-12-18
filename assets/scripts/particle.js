@@ -6,7 +6,10 @@ class Particle {
     this.y = y;
     this.i = 0;
     this.depth = Math.random();
-    this.speed = 2 * (this.depth - 0.5);
+    const angle = Math.random() * Math.PI * 2;
+    const drift = 5 + this.depth * 9;
+    this.vx = this.driftX = Math.cos(angle) * drift;
+    this.vy = this.driftY = Math.sin(angle) * drift;
     this.resize(size);
     this.draw_shape = shapes.functions[Math.floor(Math.random() * shapes.functions.length)];
     this.tint = Math.random();
@@ -17,11 +20,19 @@ class Particle {
     this.size = size * (0.18 + this.depth * 0.82);
   }
 
-  animate(seconds, mouseX, mouseY, width, height) {
+  animate(seconds, pointer, response) {
     this.i += seconds;
-    const distance = seconds * this.speed * (width < 768 ? 0.7 : 0.3);
-    this.x += (mouseX - width / 2) * distance;
-    this.y += (mouseY - height / 2) * distance;
+    const dx = pointer.x - this.x;
+    const dy = pointer.y - this.y;
+    // Slow down near the pointer, and cap the speed of distant particles.
+    const pull = pointer.active
+      ? (0.32 + this.depth * 0.56) * pointer.range /
+        Math.sqrt(pointer.range * pointer.range + dx * dx + dy * dy)
+      : 0;
+    this.vx += (this.driftX + dx * pull - this.vx) * response;
+    this.vy += (this.driftY + dy * pull - this.vy) * response;
+    this.x += this.vx * seconds;
+    this.y += this.vy * seconds;
   }
 
   draw(ctx, blend) {

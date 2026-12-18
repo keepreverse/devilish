@@ -336,17 +336,6 @@ p.nickname {
     text-align: center;
 }
 
-.content::before {
-    content: "";
-    position: absolute;
-    inset: -10px 0 auto;
-    height: 1px;
-    color: var(--rim);
-    background: linear-gradient(90deg, transparent, currentColor, transparent);
-    transition: color var(--theme-time);
-    pointer-events: none;
-}
-
 .content a {
     position: relative;
     font: 18px Outfit, sans-serif;
