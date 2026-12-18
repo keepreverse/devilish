@@ -1,87 +1,39 @@
 class Particle {
-
-  constructor(x, y, size, speed, jitter, lifetime, hue_range, saturation = 80) {
-
-    this.i = 0;
-
+  constructor(x, y, size, speed) {
     this.x = x;
-
     this.y = y;
-
-    this.hue = Math.floor(Math.random() * (hue_range.to - hue_range.from) + hue_range.from);
-    this.saturation = saturation; // Добавляем насыщенность
-
-    this.velx = speed;
-
-    this.vely = speed;
-
+    this.i = 0;
+    this.lifetime = 2;
     this.size = Math.random() * size;
-
-    this.basex = x;
-
-    this.basey = y;
-
-    this.jitter = jitter;
-
     this.max_size = size;
-
-    this.lifetime = lifetime;
-
+    this.speed = speed * (this.size - size / 2);
     this.draw_shape = shapes.functions[Math.floor(Math.random() * shapes.functions.length)];
-
+    this.tint = Math.random();
+    this.blend = -1;
   }
 
-  // Обновляем этот метод в классе Particle:
-  updateHue(newRange, newSaturation = 80) {
-    // Генерируем новый цвет в новом диапазоне
-    this.hue = Math.floor(Math.random() * (newRange.to - newRange.from) + newRange.from);
-    this.saturation = newSaturation; // Обновляем насыщенность
+  animate(seconds, mouseX, mouseY, width, height) {
+    this.i += seconds;
+    const distance = seconds * this.speed * (width < 768 ? 0.7 : 0.3);
+    this.x += (mouseX - width / 2) * distance;
+    this.y += (mouseY - height / 2) * distance;
   }
 
-  animate(dt, mx, my, sw, sh) {
-    this.i += dt;
-    
-    // Увеличим чувствительность на мобильных
-    const mobileFactor = window.innerWidth < 768 ? 0.7 : 0.3;
-    
-    this.x += dt * ((mx - sw / 2) * this.velx) * 
-      (this.size - this.max_size / 2) * mobileFactor;
-      
-    this.y += dt * ((my - sh / 2) * this.vely) * 
-      (this.size - this.max_size / 2) * mobileFactor;
-  }
-
-  draw(c) {
-
-    let transparency = 1;
-
-    if(this.i > this.lifetime / 2) {
-
-      transparency = (this.i - (this.lifetime / 2)) / (this.lifetime / 2);
-
-      transparency = 1 - transparency;
-
-    } else {
-
-      transparency = this.i / (this.lifetime / 2);
-
+  draw(ctx, blend) {
+    if (blend !== this.blend) {
+      const red = Math.round(191 - 99 * blend);
+      const green = Math.round((23 + this.tint * 12) * (1 - blend) + 99 * blend);
+      const blue = Math.round(26 + 139 * blend);
+      this.color = 'rgb(' + red + ',' + green + ',' + blue + ')';
+      this.blend = blend;
     }
-
-    // Обновляем цвет с учетом насыщенности
-    let color = `hsla(${this.hue}, ${this.saturation}%, 50%, ${transparency})`;
-
-    c.beginPath();
-
-    this.draw_shape(c, this.x, this.y, this.size);
-
-    c.lineWidth = 1;
-
-    c.strokeStyle = color;
-
-    c.stroke();
-
-    c.closePath();
-
+    ctx.globalAlpha = 1 - Math.abs(2 * this.i / this.lifetime - 1);
+    ctx.beginPath();
+    this.draw_shape(ctx, this.x, this.y, this.size);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = this.color;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   draw_info(c) {

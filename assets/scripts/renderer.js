@@ -1,224 +1,179 @@
-const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+function setupParticles(canvas, motion, coarsePointer, wasBlue) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { setTheme() {} };
 
-const Renderer = {
-  info_elem: document.getElementById("renderer-info"),
-  status_elem: document.getElementById("renderer-status"),
-  debug: false,
-  draw_particle_info: false,
-  animate_particles: true,
-  disable_drawing: false,
-  
-  particles_per_second: 30,
-  particle_lifetime: 2,
-  particle_speed: .2,
-  particle_jitter: .1,
-  particle_size: 10,
-  hue_range: { from: 0, to: 15 },
-  particle_saturation: 80, // Добавляем насыщенность по умолчанию
-  
-  // Для плавного FPS
-  fps_samples: [],
-  last_debug_update: 0,
-  debug_update_interval: 0.05,
-  
-  prev_time: performance.now() / 1000,
-  delta_time: 0.00,
-  
-  canvas: document.getElementById("canvas-background"),
-  ctx: null,
-  particles: [],
-  mouse: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+  const info = document.getElementById('renderer-info');
+  const status = document.getElementById('renderer-status');
+  const particles = [];
+  const pointer = { x: 0, y: 0 };
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let previous = 0;
+  let spawn = 0;
+  let lastDebug = 0;
+  let fps = 60;
+  let blue = wasBlue;
+  let blend = Number(blue);
+  let rain = [];
+  let paused = false;
+  let debug = false;
+  let particleInfo = false;
+  let drawing = true;
 
-  touchstart: function(e) {
-    this.mouse.x = e.touches[0].clientX;
-    this.mouse.y = e.touches[0].clientY;
-  },
+  function resize() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    // Bound the backing buffer on high-density phones and 4K monitors.
+    const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3200000 / Math.max(1, width * height)));
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    pointer.x = width / 2;
+    pointer.y = height / 2;
 
-  touchmove: function(e) {
-    this.mouse.x = e.touches[0].clientX;
-    this.mouse.y = e.touches[0].clientY;
-  },
+    if (!frame && !motion.matches) drawParticles(0);
+  }
 
-  init: function() {
-    if (isMobile) {
-      this.particles_per_second = 8;
-      this.particle_speed = 0.4;
-      this.particle_size = 5;
-    }
-    this.ctx = this.canvas.getContext("2d");
-    this.resize();
-    
-    this.mouse = {
-      x: this.canvas.width / 2,
-      y: this.canvas.height / 2
-    };
-    
-    window.main = this.main.bind(this);
-    window.resize = this.resize.bind(this);
-    window.mousemove = this.mousemove.bind(this);
-    window.keydown = this.keydown.bind(this);
-    
-    document.addEventListener('touchstart', this.touchstart.bind(this));
-    document.addEventListener('touchmove', this.touchmove.bind(this));
-   
-    this.main();
-    
-    // Применяем сохраненную тему сразу после инициализации
-    this.applySavedTheme();
-    
-    // Уведомляем, что Renderer готов
-    window.dispatchEvent(new CustomEvent('rendererReady'));
-  },
-  
-  main: function() {
-    requestAnimationFrame(this.draw.bind(this));
-    setInterval(this.add_particle.bind(this), 1000 / this.particles_per_second);
+  function addParticle() {
+    const coarse = coarsePointer.matches;
+    particles.push(new Particle(
+      Math.random() * width, Math.random() * height,
+      coarse ? 5 : 10, coarse ? 0.4 : 0.2
+    ));
+  }
 
-    for(let i = 0; i < this.particles_per_second / 2; i++)
-      this.add_particle();
-  },
-  
-  resize: function() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-    this.mouse = {
-      x: this.canvas.width / 2,
-      y: this.canvas.height / 2
-    };
-  },
-  
-  mousemove: function(e) {
-    this.mouse.x = e.clientX;
-    this.mouse.y = e.clientY;
-  },
-  
-  keydown: function(e) {
-    switch(e.keyCode) {
-      case 32: // Space
-        this.animate_particles = !this.animate_particles;
-        break;
-      case 81: // Q
-        this.debug = !this.debug;
-        if(!this.debug) {
-          this.info_elem.innerHTML = "";
-          this.status_elem.innerHTML = "";
-          this.fps_samples = [];
-        }
-        break;
-      case 87: // W
-        this.draw_particle_info = !this.draw_particle_info;
-        break;
-      case 69: // E
-        this.disable_drawing = !this.disable_drawing;
-        break;
-    }
-  },
-  
-  getSystemStatus: function() {
-    let status = [];
-    
-    if (!this.animate_particles) status.push("PAUSED");
-    if (this.draw_particle_info) status.push("PARTICLES INFO");
-    if (this.disable_drawing) status.push("DRAWING OFF");
-    
-    return status.length > 0 ? "[" + status.join(" | ") + "]" + " | " : "";
-  },
-  
-  calculate_smoothed_fps: function() {
-    const current_fps = 1 / this.delta_time;
-    this.fps_samples.push(current_fps);
-    
-    if (this.fps_samples.length > 10) {
-      this.fps_samples.shift();
-    }
-    
-    return this.fps_samples.reduce((a, b) => a + b, 0) / this.fps_samples.length;
-  },
-  
-  draw: function() {
-    const now = performance.now() / 1000;
-    this.delta_time = now - this.prev_time;
-    this.prev_time = now;
-
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    
-    if(this.debug && now - this.last_debug_update > this.debug_update_interval) {
-      const smoothed_fps = Math.round(this.calculate_smoothed_fps());
-      const frametime = Math.round(this.delta_time * 1000);
-      const systemStatus = this.getSystemStatus();
-      
-      this.info_elem.innerHTML = `${smoothed_fps} fps (${frametime}ms) @ ${this.canvas.width}x${this.canvas.height}`;
-      this.status_elem.innerHTML = `${systemStatus} mouse: [${Math.round(this.mouse.x)}, ${Math.round(this.mouse.y)}] | particles: ${this.particles.length}`;
-      
-      this.last_debug_update = now;
-    }
-
-    if(this.disable_drawing) {
-      requestAnimationFrame(this.draw.bind(this));
-      return;
-    }
-
-    for(let i = 0; i < this.particles.length; i++) {
-      let p = this.particles[i];
-
-      if(this.animate_particles) {
-        p.animate(this.delta_time, this.mouse.x, this.mouse.y, this.canvas.width, this.canvas.height);
-      }
-
-      if(!p.is_alive()) {
-        this.particles.splice(i, 1);
-        i--;
+  function drawRain(now) {
+    ctx.strokeStyle = blue ? '#9097d5' : '#cd2826';
+    for (let index = rain.length - 1; index >= 0; index--) {
+      const drop = rain[index];
+      const t = (now - drop.start) / drop.duration;
+      if (t >= 1) {
+        rain.splice(index, 1);
         continue;
       }
-       
-      p.draw(this.ctx);
-
-      if(this.draw_particle_info) {
-        p.draw_info(this.ctx);
-      }
+      if (t < 0) continue;
+      const distance = t * t * (3 - 2 * t);
+      const x = (drop.x - distance * 0.8) * width;
+      const y = (drop.y + distance * 0.8) * height;
+      ctx.globalAlpha = Math.sin(Math.PI * t) * 0.8;
+      ctx.lineWidth = drop.weight;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - drop.length, y + drop.length);
+      ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
+  }
 
-    requestAnimationFrame(this.draw.bind(this));
-  },
-  
-  add_particle: function() {
-    if(!this.animate_particles || this.disable_drawing)
-      return;
+  function drawParticles(seconds) {
+    ctx.clearRect(0, 0, width, height);
+    if (!drawing) return;
 
-    this.particles.push(new Particle(
-      Math.random() * this.canvas.width, 
-      Math.random() * this.canvas.height, 
-      this.particle_size, 
-      this.particle_speed, 
-      this.particle_jitter, 
-      this.particle_lifetime,
-      this.hue_range,
-      this.particle_saturation // Передаем насыщенность
-    ));
-  },
+    for (let index = particles.length - 1; index >= 0; index--) {
+      const particle = particles[index];
+      particle.animate(seconds, pointer.x, pointer.y, width, height);
 
-  updateParticleHueRange: function(newRange, newSaturation = 80) {
-    // Обновляем диапазон для новых частиц
-    this.hue_range = newRange;
-    this.particle_saturation = newSaturation; // Обновляем насыщенность
-    
-    // Обновляем цвет существующих частиц
-    for (let i = 0; i < this.particles.length; i++) {
-      if (this.particles[i].updateHue) {
-        this.particles[i].updateHue(newRange, newSaturation);
+      if (!particle.is_alive()) {
+        particles.splice(index, 1);
+      } else {
+        particle.draw(ctx, blend);
+        if (particleInfo) particle.draw_info(ctx);
       }
-    }
-  },
-
-  applySavedTheme: function() {
-    const savedTheme = localStorage.getItem('preferredTheme');
-    if (savedTheme === 'blue') {
-      this.updateParticleHueRange({ from: 240, to: 250 }, 30); // 30% насыщенность для синих
     }
   }
-};
 
-// Делаем Renderer доступным глобально
-window.Renderer = Renderer;
+  function draw(now) {
+    if (previous && now - previous < 1000 / 65) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+    const seconds = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
+    previous = now;
 
-document.addEventListener('DOMContentLoaded', () => Renderer.init());
+    if (!paused && drawing) {
+      // The old setup started the emitter twice. Keep its visible density with one clock.
+      spawn += seconds * (coarsePointer.matches ? 16 : 60);
+      while (spawn >= 1) {
+        addParticle();
+        spawn--;
+      }
+    }
+
+    const step = seconds / 0.42;
+    blend = blue ? Math.min(1, blend + step) : Math.max(0, blend - step);
+    drawParticles(paused ? 0 : seconds);
+    if (rain.length) drawRain(now);
+
+    if (debug && seconds > 0) {
+      fps += (1 / seconds - fps) * 0.15;
+      if (now - lastDebug >= 150) {
+        info.textContent = Math.round(fps) + ' fps @ ' + width + '×' + height;
+        status.textContent = (paused ? '[PAUSED] ' : '') +
+          (particleInfo ? '[PARTICLES INFO] ' : '') + (drawing ? '' : '[DRAWING OFF] ') +
+          'mouse: [' + Math.round(pointer.x) + ', ' + Math.round(pointer.y) + '] | particles: ' + particles.length;
+        lastDebug = now;
+      }
+    }
+
+    frame = requestAnimationFrame(draw);
+  }
+
+  function updateLoop() {
+    if (motion.matches || document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+      rain = [];
+      blend = Number(blue);
+      if (motion.matches) ctx.clearRect(0, 0, width, height);
+    } else if (!frame) {
+      frame = requestAnimationFrame(draw);
+    }
+  }
+
+  function handleKey(event) {
+    if (event.code === 'Space') paused = !paused;
+    if (event.code === 'KeyQ') {
+      debug = !debug;
+      if (!debug) info.textContent = status.textContent = '';
+    }
+    if (event.code === 'KeyW') particleInfo = !particleInfo;
+    if (event.code === 'KeyE') drawing = !drawing;
+  }
+
+  function setTheme(isBlue) {
+    blue = isBlue;
+    if (motion.matches) {
+      blend = Number(blue);
+      return;
+    }
+    const now = performance.now();
+    rain = Array.from({ length: coarsePointer.matches ? 24 : 54 }, () => ({
+      x: 0.35 + Math.random() * 0.95,
+      y: Math.random() * 0.58 - 0.2,
+      length: 10 + Math.random() * 12,
+      weight: 1 + Math.random() * 2,
+      duration: 680 + Math.random() * 380,
+      start: now + Math.random() * 140
+    }));
+  }
+
+  document.addEventListener('pointermove', event => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  }, { passive: true });
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', updateLoop);
+  motion.addEventListener('change', updateLoop);
+
+  resize();
+  if (!motion.matches) {
+    const initialPopulation = coarsePointer.matches ? 8 : 30;
+    for (let index = 0; index < initialPopulation; index++) addParticle();
+  }
+  updateLoop();
+  return { setTheme, handleKey };
+}
