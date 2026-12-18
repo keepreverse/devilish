@@ -5,33 +5,27 @@ function setupPointer(motion) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  function cursorImage(color, hover) {
+  // Keep the native hotspot identical across controls. The translucent centre
+  // lets the animated point beneath it change colour without swapping cursors.
+  function cursorImage(color) {
     ctx.clearRect(0, 0, 36, 36);
-    const radius = (hover ? 13 : 9) * 1.25;
-    const gradient = ctx.createRadialGradient(18, 18, 0, 18, 18, radius);
-    if (hover) {
-      gradient.addColorStop(0, '#050408');
-      gradient.addColorStop(.14, '#0c080f');
-      gradient.addColorStop(.35, color + 'e8');
-      gradient.addColorStop(.51, color + '80');
-    } else {
-      gradient.addColorStop(0, color);
-      gradient.addColorStop(.16, color + 'ee');
-      gradient.addColorStop(.33, color + '9c');
-      gradient.addColorStop(.56, color + '3d');
-    }
-    gradient.addColorStop(.78, color + '12');
+    const gradient = ctx.createRadialGradient(18, 18, 0, 18, 18, 9);
+    gradient.addColorStop(0, color + (motion.matches ? 'ff' : '30'));
+    gradient.addColorStop(.33, color + '88');
+    gradient.addColorStop(.62, color + '35');
     gradient.addColorStop(1, color + '00');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 36, 36);
     return 'url("' + canvas.toDataURL() + '") 18 18';
   }
 
-  const root = document.documentElement;
-  for (const [theme, color] of [['red', '#ed3734'], ['blue', '#949bda']]) {
-    root.style.setProperty('--' + theme + '-cursor', cursorImage(color, false));
-    root.style.setProperty('--' + theme + '-link', cursorImage(color, true));
+  function setCursors() {
+    const style = document.documentElement.style;
+    style.setProperty('--red-cursor', cursorImage('#ed3734'));
+    style.setProperty('--blue-cursor', cursorImage('#949bda'));
   }
+  setCursors();
+  motion.addEventListener('change', setCursors);
 
   const fine = matchMedia('(any-pointer: fine)');
   const layer = document.createElement('div');
@@ -39,11 +33,16 @@ function setupPointer(motion) {
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
 
-  // Only the light pulses. The OS positions the actual pointer.
   const aura = document.createElement('div');
   aura.className = 'pointer-aura';
   aura.hidden = true;
   layer.append(aura);
+
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'mouse') {
+      aura.classList.toggle('interactive', Boolean(event.target.closest('a, button, input')));
+    }
+  });
 
   function hideAura() {
     aura.hidden = true;
@@ -76,10 +75,10 @@ function setupPointer(motion) {
   document.addEventListener('pointermove', event => {
     if (motion.matches || event.pointerType !== 'mouse' || !fine.matches) return;
     if (aura.hidden) aura.hidden = false;
-    aura.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+    aura.style.translate = event.clientX + 'px ' + event.clientY + 'px';
     if (event.timeStamp - previous < 16) return;
     previous = event.timeStamp;
-    animateDot(trail[next], event.clientX, event.clientY, 0, 0, 190, 0.21);
+    animateDot(trail[next], event.clientX, event.clientY, 0, 0, 245, 0.21);
     next = (next + 1) % trail.length;
   }, { passive: true });
 

@@ -9,8 +9,8 @@
     --tint: #cd18180e;
     --halo: #e0171730;
     --glint: #ed4340;
-    --icon-color: #cd3333;
-    --icon-highlight: #ff4949;
+    --icon-color: #cf2e2e;
+    --icon-highlight: #ef3c3c;
     --link-light: #da283235;
     --control-border: #df282848;
     --track: #ed34344d;
@@ -25,7 +25,7 @@
     --halo: #858dde30;
     --glint: #a1a8e3;
     --icon-color: #656caf;
-    --icon-highlight: #949eea;
+    --icon-highlight: #8993dc;
     --link-light: #9198ed50;
     --control-border: #939be042;
     --track: #969ddc4d;
@@ -522,7 +522,7 @@ button:focus-visible, input:focus-visible {
     from { opacity: 0; transform: translateY(-5px) scale(.96); }
 }
 
-.music-controls::before, #reality-switch-btn::before {
+.music-controls::before {
     content: "";
     position: absolute;
     inset: -2px;
@@ -580,12 +580,10 @@ button:focus-visible, input:focus-visible {
 #sound-btn[aria-expanded="true"] { background-color: var(--tint); }
 
 @media (hover: hover) and (pointer: fine) {
-    .play-pause-btn:hover { transform: scale(1.07); background-color: var(--tint); }
-    #sound-btn:hover { background-color: var(--halo); }
+    .music-controls button:hover { transform: scale(1.07); background-color: var(--tint); }
 }
 
-.play-pause-btn:active { transform: scale(.91); }
-#sound-btn:active { color: var(--accent); }
+.music-controls button:active { transform: scale(.91); }
 
 .player-track {
     position: relative;
@@ -678,12 +676,10 @@ button:focus-visible, input:focus-visible {
 @media (any-pointer: fine) {
     html {
         --pointer: var(--red-cursor);
-        --interactive: var(--red-link);
     }
 
     html.blue-theme {
         --pointer: var(--blue-cursor);
-        --interactive: var(--blue-link);
     }
 
     html, body, #content-wrapper {
@@ -692,11 +688,11 @@ button:focus-visible, input:focus-visible {
 
     #content-wrapper :is(a, button, input),
     #content-wrapper :is(a, button, input) * {
-        cursor: var(--interactive), pointer;
+        cursor: var(--pointer), pointer;
     }
 
-    #content-wrapper input::-webkit-slider-thumb { cursor: var(--interactive), pointer; }
-    #content-wrapper input::-moz-range-thumb { cursor: var(--interactive), pointer; }
+    #content-wrapper input::-webkit-slider-thumb { cursor: var(--pointer), pointer; }
+    #content-wrapper input::-moz-range-thumb { cursor: var(--pointer), pointer; }
 }
 
 .pointer-effects {
@@ -706,31 +702,41 @@ button:focus-visible, input:focus-visible {
     pointer-events: none;
     z-index: 9996;
     color: var(--accent);
-    transition: color var(--theme-time);
 }
 
 @keyframes cursor-breathe {
-    0%, 100% { opacity: .14; scale: .88; }
-    48% { opacity: .54; scale: 1.14; }
+    0%, 100% { opacity: .65; }
+    50% { opacity: 1; }
 }
 
 .pointer-aura {
     position: absolute;
-    top: -19px;
-    left: -19px;
-    width: 38px;
-    height: 38px;
-    pointer-events: none;
-    will-change: transform;
+    inset: -8px auto auto -8px;
+    width: 16px;
+    height: 16px;
+    will-change: translate;
+    transition: scale 200ms ease;
+}
+
+.pointer-aura::before, .pointer-aura::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 
 .pointer-aura::before {
-    content: "";
-    display: block;
-    height: 100%;
-    background: radial-gradient(circle, currentColor 6%, transparent 68%);
+    background: radial-gradient(circle closest-side, currentColor 24%, transparent 92%);
     animation: cursor-breathe 3.8s ease-in-out infinite;
 }
+
+.pointer-aura::after {
+    background: radial-gradient(circle closest-side, #090609 7%, transparent 34%);
+    opacity: 0;
+    transition: opacity 190ms ease;
+}
+
+.pointer-aura.interactive { scale: 1.24; }
+.pointer-aura.interactive::after { opacity: 1; }
 
 .pointer-effects i {
     position: absolute;
@@ -739,7 +745,7 @@ button:focus-visible, input:focus-visible {
     width: 10px;
     height: 10px;
     opacity: 0;
-    background: radial-gradient(circle, currentColor, transparent 70%);
+    background: radial-gradient(circle, var(--accent), transparent 70%);
 }
 
 @media (max-width: 1024px), (max-height: 600px) {
@@ -820,7 +826,7 @@ video {
 #reality-switch-btn {
     position: relative;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--control-border);
+    border: 1px solid transparent;
     color: var(--accent);
     padding: 9px 22px;
     border-radius: 30px;
@@ -831,15 +837,28 @@ video {
     backdrop-filter: blur(5px);
     cursor: pointer;
     transition: background-color 0.25s ease, color var(--theme-time) ease,
-                border-color var(--theme-time) ease, transform 0.25s var(--motion-ease), scale 150ms ease;
+                transform 0.25s var(--motion-ease), scale 150ms ease;
     isolation: isolate;
 }
 
+#reality-switch-btn::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px solid currentColor;
+    filter: blur(.85px);
+    opacity: .44;
+    box-shadow: 0 0 14px var(--halo);
+    transition: opacity 240ms ease, box-shadow var(--theme-time);
+}
+
 @media (hover: hover) and (pointer: fine) {
+    #reality-switch-btn:hover::before { opacity: .78; }
     #reality-switch-btn:hover {
         background: rgba(0, 0, 0, 0.34);
         color: var(--highlight);
-        border-color: var(--accent);
         transform: scale(1.035);
     }
 }
